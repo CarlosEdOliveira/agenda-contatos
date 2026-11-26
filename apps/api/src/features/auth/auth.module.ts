@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller';
 import { LoginHandler } from './login/login.handler';
-import { TokenService } from './tokens/token.service';
-import { accessTokenTtlSeconds } from './tokens/token-config';
+import { TokenService } from '../../shared/auth/token.service';
+import { accessTokenTtlSeconds } from '../../shared/auth/token-config';
 
 @Module({
     imports: [

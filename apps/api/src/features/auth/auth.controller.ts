@@ -3,7 +3,7 @@ import type { Response } from 'express';
 import { LoginCommand } from './login/login.command';
 import { LoginDto } from './login/login.dto';
 import { LoginHandler } from './login/login.handler';
-import { setAuthCookies } from './tokens/auth-cookies';
+import { setAuthCookies } from '../../shared/auth/auth-cookies';
 
 @Controller('auth')
 export class AuthController {

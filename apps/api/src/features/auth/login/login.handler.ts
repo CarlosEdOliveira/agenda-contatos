@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
-import { TokenService } from '../tokens/token.service';
+import { TokenService } from '../../../shared/auth/token.service';
 import { LoginCommand } from './login.command';
 
 @Injectable()

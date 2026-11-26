@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { createHash, randomBytes } from 'node:crypto';
-import { PrismaService } from '../../../shared/prisma/prisma.service';
-import { refreshTokenTtlMs } from './token-config';
+import { PrismaService } from '../prisma/prisma.service';
+import { refreshTokenTtlMs } from '../../shared/auth/token-config';
 
 export function hashToken(token: string): string {
     return createHash('sha256').update(token).digest('hex');

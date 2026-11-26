@@ -1,0 +1,74 @@
+generator client {
+    provider = "prisma-client"
+    output = "../src/generated/prisma"
+    moduleFormat = "cjs"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model User {
+    id String @id @default(uuid())
+    name String
+    email String @unique
+    passwordHash String @map("password_hash")
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    refreshTokens RefreshToken[]
+    contacts Contact[]
+
+    @@map("users")
+}
+
+model RefreshToken {
+    id String @id @default(uuid())
+    tokenHash String @unique @map("token_hash")
+    userId String @map("user_id")
+    expiresAt DateTime @map("expires_at")
+    createdAt DateTime @default(now()) @map("created_at")
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@map("refresh_tokens")
+}
+
+model Contact {
+    id String @id @default(uuid())
+    userId String @map("user_id")
+    name String
+    notes String?
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+    phones ContactPhone[]
+    emails ContactEmail[]
+
+    @@index([userId, name])
+    @@map("contacts")
+}
+
+model ContactPhone {
+    id String @id @default(uuid())
+    contactId String @map("contact_id")
+    number String
+
+    contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+    @@index([contactId])
+    @@map("contact_phones")
+}
+
+model ContactEmail {
+    id String  @id @default(uuid())
+    contactId String  @map("contact_id")
+    address String
+
+    contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+    @@index([contactId])
+    @@map("contact_emails")
+}

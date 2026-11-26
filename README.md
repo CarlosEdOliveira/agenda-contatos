@@ -374,8 +374,6 @@ Cada decisão segue o formato: **o que escolhi**, **alternativas**, **por quê**
  
 ## Uso de IA
  
-> ✏️ *Rascunho: revise e reescreva com as suas palavras, ajustando ao que de fato aconteceu.*
- 
 Usei o **Claude (Anthropic)** como par de programação durante todo o projeto, numa conversa contínua:
  
 - **Arquitetura e decisões:** discuti alternativas e trade-offs (Next + Nest vs. só Next, Postgres vs. SQL Server, repositório sobre o Prisma, sessão no banco vs. JWT, PUT vs. PATCH) antes de decidir. Auxilio para elaboração das estruturas de dados necessário para aplicação, bem como, tomada de decisões de quais dados deveriam ser usados para refletir um exemplo real de aplicação, sem perder a essência de uma amostra de programação. Algumas decisões partiram de mim e mudaram ao longo da conversa: optei por JWT com refresh rotativo, arquitetura ordenada por features no padrão vertical slice, por vários telefones e e-mails por contato, por deixar o tipo do telefone para uma migration posterior e pelo tema verde oliva com alternância claro/escuro.

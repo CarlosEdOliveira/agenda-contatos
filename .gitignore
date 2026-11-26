@@ -4,3 +4,4 @@ dist/
 .env
 coverage/
 apps/api/src/generated/
+*.tsbuildinfo

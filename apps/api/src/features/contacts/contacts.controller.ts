@@ -9,6 +9,12 @@ import { GetContactQuery } from './get-contact/get-contact.query';
 import { ListContactsDto } from './list-contact/list-contacts.dto';
 import { ListContactsHandler } from './list-contact/list-contacts.handler';
 import { ListContactsQuery } from './list-contact/list-contacts.query';
+import { Delete, HttpCode, Put } from '@nestjs/common';
+import { DeleteContactCommand } from './delete-contact/delete-contact.command';
+import { DeleteContactHandler } from './delete-contact/delete-contact.handler';
+import { UpdateContactCommand } from './update-contact/update-contact.command';
+import { UpdateContactDto } from './update-contact/update-contact.dto';
+import { UpdateContactHandler } from './update-contact/update-contact.handler';
 
 @Controller('contacts')
 @UseGuards(AccessTokenGuard)
@@ -17,6 +23,8 @@ export class ContactsController {
         private readonly createContactHandler: CreateContactHandler,
         private readonly getContactHandler: GetContactHandler,
         private readonly listContactsHandler: ListContactsHandler,
+        private readonly updateContactHandler: UpdateContactHandler,
+        private readonly deleteContactHandler: DeleteContactHandler,
     ) {}
 
     @Post()
@@ -45,5 +53,32 @@ export class ContactsController {
         return this.listContactsHandler.execute(
             new ListContactsQuery(userId, dto.search, dto.page, dto.pageSize),
         );
+    }
+
+    @Put(':id')
+    update(
+        @CurrentUserId() userId: string,
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() dto: UpdateContactDto,
+    ) {
+        return this.updateContactHandler.execute(
+            new UpdateContactCommand(
+                userId,
+                id,
+                dto.name,
+                dto.notes,
+                dto.phones.map((p) => p.number),
+                dto.emails.map((e) => e.address),
+            ),
+        );
+    }
+
+    @Delete(':id')
+    @HttpCode(204)
+    async remove(
+        @CurrentUserId() userId: string,
+        @Param('id', ParseUUIDPipe) id: string,
+    ) {
+        await this.deleteContactHandler.execute(new DeleteContactCommand(userId, id));
     }
 }

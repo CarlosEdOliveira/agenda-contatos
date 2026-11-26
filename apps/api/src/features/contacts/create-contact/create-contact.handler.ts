@@ -2,15 +2,14 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { contactSelect } from '../contacts.select';
 import { CreateContactCommand } from './create-contact.command';
+import { ensureHasContactMethod } from '../contact-rules';
 
 @Injectable()
 export class CreateContactHandler {
     constructor(private readonly prisma: PrismaService) {}
 
     async execute(command: CreateContactCommand) {
-        if (command.phones.length === 0 && command.emails.length === 0) {
-            throw new BadRequestException('Informe pelo menos um telefone ou e-mail');
-        }
+        ensureHasContactMethod(command.phones, command.emails);
 
         return this.prisma.contact.create({
             data: {

@@ -1,4 +1,12 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards, } from '@nestjs/common';
+import {
+  ApiCookieAuth,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AccessTokenGuard } from '../../shared/auth/access-token.guard';
 import { clearAuthCookies, REFRESH_COOKIE, setAuthCookies, } from '../../shared/auth/auth-cookies';
@@ -24,6 +32,9 @@ export class AuthController {
 
     @Post('login')
     @HttpCode(200)
+    @ApiOperation({ summary: 'Autentica e grava os cookies access_token e refresh_token' })
+    @ApiOkResponse({ description: 'Dados públicos do usuário' })
+    @ApiUnauthorizedResponse({ description: 'Credenciais inválidas' })
     async login(
         @Body() dto: LoginDto,
         @Res({ passthrough: true }) res: Response,
@@ -38,12 +49,18 @@ export class AuthController {
 
     @Get('me')
     @UseGuards(AccessTokenGuard)
+    @ApiCookieAuth()
+    @ApiOperation({ summary: 'Retorna o usuário autenticado' })
+    @ApiUnauthorizedResponse({ description: 'Sem sessão válida' })
     me(@CurrentUserId() userId: string) {
         return this.getMeHandler.execute(new GetMeQuery(userId));
     }
 
     @Post('refresh')
     @HttpCode(204)
+    @ApiOperation({ summary: 'Troca o refresh token por um novo par de tokens (rotação)' })
+    @ApiNoContentResponse({ description: 'Novos cookies gravados' })
+    @ApiUnauthorizedResponse({ description: 'Refresh ausente, inválido, expirado ou já usado' })
     async refresh(
         @Req() req: Request,
         @Res({ passthrough: true }) res: Response,
@@ -57,6 +74,8 @@ export class AuthController {
 
     @Post('logout')
     @HttpCode(204)
+    @ApiOperation({ summary: 'Revoga a sessão e limpa os cookies' })
+    @ApiNoContentResponse({ description: 'Sessão encerrada (também quando já não havia sessão)' })
     async logout(
         @Req() req: Request,
         @Res({ passthrough: true }) res: Response,

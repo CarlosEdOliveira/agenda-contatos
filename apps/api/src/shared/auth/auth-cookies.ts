@@ -24,3 +24,8 @@ export function setAuthCookies(
         maxAge: refreshTokenTtlMs(),
     });
 }
+
+export function clearAuthCookies(response: Response) {
+    response.clearCookie(ACCESS_COOKIE, baseOptions);
+    response.clearCookie(REFRESH_COOKIE, baseOptions);
+}

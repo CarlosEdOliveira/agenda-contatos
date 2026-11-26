@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { User } from "@/lib/types";
+import { ThemeToggle } from "./theme-toggle";
 
 export function AppHeader() {
     const [user, setUser] = useState<User | null>(null);
@@ -18,16 +19,17 @@ export function AppHeader() {
     }
 
     return (
-        <header className="flex items-center justify-between border-b border-gray-200 pb-4">
+        <header className="flex items-center justify-between border-b border-line pb-4">
             <Link href="/contacts" className="text-2xl font-semibold">
                 Agenda
             </Link>
-            <div className="flex items-center gap-4">
-                {user && <span className="text-sm text-gray-600">{user.name}</span>}
-                <button onClick={handleLogout} className="text-sm text-blue-600 hover:underline">
+            <div className="flex items-center gap-3">
+                {user && <span className="text-sm text-muted">{user.name}</span>}
+                <ThemeToggle />
+                <button onClick={handleLogout} className="text-sm text-accent hover:underline">
                     Sair
                 </button>
             </div>
-    </header>
-  );
+        </header>
+    );
 }

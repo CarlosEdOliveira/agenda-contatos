@@ -73,26 +73,26 @@ export default function ContactsPage() {
                     aria-label="Buscar contatos"
                     value={search}
                     onChange={(e) => handleSearchChange(e.target.value)}
-                    className="flex-1 rounded border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
+                    className="flex-1 rounded border border-line bg-surface px-3 py-2 focus:border-primary-500 focus:outline-none"
                 />
                 <Link
                     href="/contacts/new"
-                    className="rounded bg-blue-600 px-4 py-2 text-center font-medium text-white hover:bg-blue-700"
+                    className="rounded bg-primary-600 px-4 py-2 text-center font-medium text-white hover:bg-primary-700"
                 >
                     Novo contato
                 </Link>
             </div>
 
             {error && (
-                <p role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
+                <p role="alert" className="rounded bg-danger-soft px-3 py-2 text-sm text-danger">
                     {error}
                 </p>
             )}
 
-            {!data && !error && <p className="text-gray-500">Carregando...</p>}
+            {!data && !error && <p className="text-muted">Carregando...</p>}
 
             {data && data.items.length === 0 && (
-                <p className="rounded bg-white p-6 text-center text-gray-500 shadow-sm">
+                <p className="rounded border border-line bg-surface p-6 text-center text-muted">
                     {debouncedSearch
                         ? "Nenhum contato encontrado para essa busca."
                         : "Você ainda não tem contatos. Que tal cadastrar o primeiro?"}
@@ -100,34 +100,33 @@ export default function ContactsPage() {
             )}
 
             {data && data.items.length > 0 && (
-                <ul className="divide-y divide-gray-200 rounded bg-white shadow-sm">
+                <ul className="divide-y divide-line rounded border border-line bg-surface">
                     {data.items.map((contact) => (
                         <li key={contact.id} className="flex items-start justify-between gap-4 p-4">
                             <div className="min-w-0 space-y-1">
                                 <p className="font-medium">{contact.name}</p>
                                 {contact.phones.map((p) => (
-                                    <p key={p.number} className="text-sm text-gray-600">
+                                    <p key={p.number} className="text-sm text-muted">
                                         {formatPhone(p.number)}
                                     </p>
                                 ))}
                                 {contact.emails.map((e) => (
-                                    <p key={e.address} className="truncate text-sm text-gray-600">
+                                    <p key={e.address} className="truncate text-sm text-muted">
                                         {e.address}
                                     </p>
                                 ))}
-                                {contact.notes && <p className="text-sm italic text-gray-500">{contact.notes}</p>}
+                                {contact.notes && <p className="text-sm italic text-muted">{contact.notes}</p>}
                             </div>
                             <div className="flex shrink-0 gap-3 text-sm">
-                                <Link href={`/contacts/${contact.id}`} className="text-blue-600 hover:underline">
+                                <Link href={`/contacts/${contact.id}`} className="text-accent hover:underline">
                                     Editar
                                 </Link>
-                                <button onClick={() => handleDelete(contact)} className="text-red-600 hover:underline">
+                                <button onClick={() => handleDelete(contact)} className="text-danger hover:underline">
                                     Excluir
                                 </button>
                             </div>
                         </li>
                     ))}
-
                 </ul>
             )}
 
@@ -136,17 +135,17 @@ export default function ContactsPage() {
                     <button
                         onClick={() => setPage(page - 1)}
                         disabled={page <= 1}
-                        className="rounded border px-3 py-1 disabled:opacity-40"
+                        className="rounded border border-line bg-surface px-3 py-1 disabled:opacity-40"
                     >
                         Anterior
                     </button>
-                    <span className="text-gray-600">
+                    <span className="text-muted">
                         Página {page} de {totalPages} · {data.total} contatos
                     </span>
                     <button
                         onClick={() => setPage(page + 1)}
                         disabled={page >= totalPages}
-                        className="rounded border px-3 py-1 disabled:opacity-40"
+                        className="rounded border border-line bg-surface px-3 py-1 disabled:opacity-40"
                     >
                         Próxima
                     </button>

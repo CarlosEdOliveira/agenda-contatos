@@ -8,6 +8,7 @@ Aplicação web em que cada pessoa usuária entra com e-mail e senha e gerencia 
 | Banco | PostgreSQL 17 (Docker) + Prisma ORM 7 |
 | Front | Next.js 16 (App Router) + React 19 + Tailwind CSS 4 |
 | Testes | Jest + Supertest (e2e contra banco real) |
+| Documentação da API | Swagger / OpenAPI (`@nestjs/swagger`) |
  
 ---
  
@@ -87,6 +88,11 @@ cp .env.example .env.local
 npm run dev
 ```
  
+A documentação interativa da API fica em **http://localhost:3333/docs** (disponível apenas fora de produção).
+Para testar as rotas protegidas por ela, execute primeiro `POST /auth/login` com um dos usuários de teste:
+o navegador guarda os cookies de sessão e os envia automaticamente nas chamadas seguintes.
+
+
 Acesse **http://localhost:3000**.
  
 ### Usuários de teste (criados pelo seed)
@@ -174,7 +180,9 @@ Cada funcionalidade segue o mesmo padrão: `*.dto.ts` (formato e validação da 
 ---
  
 ## Endpoints da API
- 
+
+A especificação completa, com os formatos de entrada e saída e as regras de validação de cada campo, está no Swagger: **http://localhost:3333/docs**. A tabela abaixo é um resumo.
+
 Pelo front, as rotas ficam sob `/api/*` (ex.: `/api/auth/login`). O Next as repassa para a API.
  
 | Método | Rota | Autenticação | Respostas |
@@ -303,6 +311,12 @@ Cada decisão segue o formato: **o que escolhi**, **alternativas**, **por quê**
 - **Alternativas:** desativar o recurso.
 - **Por quê:** o restante da página (cabeçalho, títulos) é pré-renderizado e aparece imediatamente.
 - **Custo:** como os dados vêm da API pelo navegador, o ganho é pequeno, e o recurso exige organizar as páginas em torno do `Suspense`. Desativá-lo seria uma simplificação razoável.
+### 17. Documentação da API com Swagger
+
+- **Escolha:** `@nestjs/swagger` com o plugin do Nest CLI, servido em `/docs` apenas fora de produção.
+- **Alternativas:** documentar os endpoints só no README; coleção do Postman/Insomnia versionada no repositório.
+- **Por quê:** o plugin gera a documentação a partir dos próprios DTOs e validações (`@IsEmail`, `@MaxLength`...), então ela não fica desatualizada em relação ao código. A página permite testar a API direto no navegador, inclusive as rotas protegidas: o login feito por ela grava os cookies na mesma origem da API.
+- **Custo:** os handlers devolvem objetos do Prisma, então os formatos de resposta precisam de classes só para documentação (`contact-response.dto.ts`), que podem divergir do `contactSelect` se um for alterado sem o outro. Exige reiniciar a API para refletir mudanças nos DTOs, porque o plugin atua na compilação.
 ---
  
 ## O que ficou de fora
@@ -344,6 +358,7 @@ Cada decisão segue o formato: **o que escolhi**, **alternativas**, **por quê**
 - Validação de toda entrada (`ValidationPipe` com `whitelist` e `forbidNonWhitelisted`): campos não previstos, como `userId`, são recusados com `400`. IDs são validados como UUID.
 - Limites de tamanho em todos os campos e na quantidade de telefones e e-mails, para impedir requisições abusivas.
 - Edição em transação: o contato nunca fica pela metade se algo falhar.
+- Swagger desativado quando `NODE_ENV=production`, para não expor o mapa da API em produção.
 ### O que ainda falta
  
 - **Limite de tentativas de login** (ex.: `@nestjs/throttler`): hoje é possível tentar senhas em sequência sem bloqueio.
@@ -354,6 +369,7 @@ Cada decisão segue o formato: **o que escolhi**, **alternativas**, **por quê**
 - **Limpeza de refresh tokens expirados:** são removidos quando alguém tenta usá-los, mas os nunca usados permanecem na tabela. Uma rotina periódica resolveria.
 - **Rotação do segredo do JWT** e suporte a mais de uma chave ativa.
 - **Dependências:** o `npm audit` aponta vulnerabilidades em dependências de desenvolvimento, que precisariam de revisão antes de produção.
+- **Cabeçalhos de segurança** com `helmet` na API e Content Security Policy no front. Ao adicionar o `helmet`, será preciso liberar os scripts da página `/docs` do Swagger na política de CSP.
 ---
  
 ## Uso de IA

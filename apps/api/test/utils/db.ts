@@ -16,3 +16,17 @@ export async function createUser(prisma: PrismaService, data: { name?: string; e
         },
     });
 }
+
+export async function createContact(prisma: PrismaService, userId: string,
+    data: { name: string; notes?: string; phones?: string[]; emails?: string[] },
+) {
+    return prisma.contact.create({
+        data: {
+            userId,
+            name: data.name,
+            notes: data.notes,
+            phones: { create: (data.phones ?? []).map((number) => ({ number })) },
+            emails: { create: (data.emails ?? []).map((address) => ({ address })) },
+        },
+    });
+}
